@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Dashboard - Unused Medicine Donation System</title>
+    <link rel="stylesheet" href="static/styles.css">
+    <style>
+        /* Specific background image for buyer */
+        body {
+            background-image: url('buyer-bg.jpg'); /* Replace with your buyer background image */
+            background-size: cover;
+            background-position: center;
+        }
+
+        .container {
+            background: rgba(0, 64, 128, 0.8); /* Slightly lighter blue with transparency */
+        }
+    </style>
+    <script>
+        function getQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                username: params.get('username'),
+                email: params.get('email')
+            };
+        }
+
+        function populateTable(user) {
+            const table = document.getElementById('buyerTable');
+            const row = table.insertRow();
+            row.innerHTML = `
+                <td>${user.username}</td>
+                <td>${user.email}</td>
+                <td>${user.medicine}</td>
+                <td>${user.quantity}</td>
+            `;
+        }
+
+        function handleRequest(event) {
+            event.preventDefault();
+
+            const medicine = document.getElementById('medicine').value.trim();
+            const quantity = document.getElementById('quantity').value.trim();
+
+            if (medicine === '' || quantity === '') {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            const user = getQueryParams();
+            user.medicine = medicine;
+            user.quantity = quantity;
+
+            populateTable(user);
+
+            // Clear form
+            document.getElementById('requestForm').reset();
+        }
+
+        function logout() {
+            alert('You have been logged out.');
+            window.location.href = 'login.html';
+        }
+
+        // Populate table if data is present in URL
+        window.onload = function() {
+            const user = getQueryParams();
+            const urlParams = new URLSearchParams(window.location.search);
+
+            if (urlParams.has('medicine') && urlParams.has('quantity')) {
+                user.medicine = urlParams.get('medicine');
+                user.quantity = urlParams.get('quantity');
+                populateTable(user);
+            }
+        };
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Buyer Dashboard</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2>Welcome, Buyer!</h2>
+        <form id="requestForm" onsubmit="handleRequest(event)">
+            <label for="medicine">Medicine Needed</label>
+            <input type="text" id="medicine" name="medicine" placeholder="Enter medicine name" required>
+
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity" placeholder="Enter quantity" required>
+
+            <button type="submit">Submit Request</button>
+        </form>
+
+        <h2>Your Requests</h2>
+        <table id="buyerTable">
+            <tr>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Medicine Needed</th>
+                <th>Quantity</th>
+            </tr>
+        </table>
+
+        <div class="buttons">
+            <a href="index.html" class="back-link">Back to Home</a>
+            <button class="logout-button" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Unused Medicine Donation System</p>
+    </footer>
+</body>
+</html>

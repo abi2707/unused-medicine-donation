@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 10;
+            padding: 0;
+            background: url('pic3.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: rgb(79, 142, 194);
+            line-height: 1.6;
+            transition: background-color 0.5s;
+        }
+    </style>
+</head>
+<body class="admin-bg">
+    <header>
+        <h1>Admin Dashboard</h1>
+    </header>
+
+    <div class="container">
+        <h2>User Management</h2>
+        <table id="userTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- User data will be populated here -->
+            </tbody>
+        </table>
+
+        <h2>Blocked Users</h2>
+        <table id="blockedUserTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Blocked user data will be populated here -->
+            </tbody>
+        </table>
+        
+        <button onclick="logout()">Logout</button>
+        <a href="index.html" class="back-link">Back to Home</a>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Unused Medicine Donation System</p>
+    </footer>
+
+    <script>
+        // Mock data for the user table (replace with actual user data)
+        const users = [
+            { username: 'user1', email: 'user1@example.com', status: 'Active' },
+            { username: 'user2', email: 'user2@example.com', status: 'Active' }
+        ];
+
+        const blockedUsers = [];
+
+        const userTableBody = document.querySelector('#userTable tbody');
+        const blockedUserTableBody = document.querySelector('#blockedUserTable tbody');
+
+        // Populate the user table with mock data
+        users.forEach(user => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${user.username}</td>
+                <td>${user.email}</td>
+                <td>${user.status}</td>
+                <td>
+                    <button onclick="blockUser('${user.username}', '${user.email}')">Block User</button>
+                </td>
+            `;
+            userTableBody.appendChild(row);
+        });
+
+        // Function to block a user
+        function blockUser(username, email) {
+            // Prepare the data to be sent to the server
+            const data = { username, email };
+            console.log("Blocking user:", data); // Debugging statement
+            
+            fetch('/block_user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                console.log(result.message); // Debugging statement
+                if (result.message === "User is blocked.") {
+                    // Add the blocked user to the blocked users table
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${username}</td>
+                        <td>${email}</td>
+                    `;
+                    blockedUserTableBody.appendChild(row);
+
+                    // Remove user from the active user table
+                    const userRow = Array.from(userTableBody.rows).find(row => row.cells[0].innerText === username);
+                    if (userRow) {
+                        userTableBody.removeChild(userRow);
+                    }
+                } else {
+                    alert("Failed to block user.");
+                }
+            })
+            .catch(error => {
+                console.error('Error blocking user:', error);
+            });
+        }
+
+        // Logout function
+        function logout() {
+            // Implement logout logic
+            alert("Logout successful!");
+            // Redirect to login page or perform other actions as needed
+        }
+    </script>
+</body>
+</html>

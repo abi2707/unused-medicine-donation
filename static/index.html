@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unused Medicine Donation System</title>
+    <link rel="stylesheet" href="static/styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('pic4.jpg.webp') no-repeat center center fixed; /* Set a background image */
+            background-size: cover; /* Cover the entire background */
+            color: white;
+            line-height: 1.6;
+            transition: background-color 0.5s;
+        }
+
+        header {
+            background-color: rgba(0, 51, 102, 0.8); /* Darker shade of blue with transparency */
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: background-color 0.5s;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        nav {
+            margin: 20px 0;
+        }
+
+        nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: white;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #ffcc00;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(0, 64, 128, 0.8); /* Slightly lighter blue with transparency */
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        footer {
+    text-align: center;
+    padding: 5px 0;
+    background-color: #001f3f;
+    color: #ffffff;
+    position: fixed;
+    width: 100%;
+    bottom: 0;
+    font-size: 15px; /* Reduce the font size */
+    height: 30px; /* Set a fixed height */
+    line-height: 30px; 
+}
+        
+
+        .auth-links {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .auth-links a {
+            color: white;
+            margin-left: 10px;
+            text-decoration: none;
+        }
+
+        .donate-form {
+            display: none; /* Initially hidden */
+            margin-top: 20px;
+        }
+
+        .donate-form.active {
+            display: block; /* Show when user is signed in */
+        }
+
+        .btn-donate {
+            background-color: #ffcc00;
+            color: #001f3f; /* Dark text on light background */
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-donate:hover {
+            background-color: #ffc107; /* Lighter shade */
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        /* Banner Styles */
+        .banner {
+            width: 100%;
+            height: 300px; /* Height of the banner */
+            background: url('pic12.webp') no-repeat center center; /* Set a banner image */
+            background-size: cover; /* Cover the entire banner */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+    </style>
+    <script>
+        let isLoggedIn = false; // Simulate user login status
+
+        function toggleLogin() {
+            isLoggedIn = !isLoggedIn; // Toggle login status
+            const donateForm = document.querySelector('.donate-form');
+            const donateButton = document.getElementById('donate-button');
+            donateForm.classList.toggle('active', isLoggedIn);
+            donateButton.textContent = isLoggedIn ? 'Logout' : 'Login to Donate';
+        }
+    </script>
+</head>
+<body>
+
+<header>
+    <h1>Unused Medicine Donation System</h1>
+    <nav>
+        <a href="#about">About</a>
+        <a href="#donate">Donate</a>
+        <a href="#contact">Contact</a>
+    </nav>
+    <div class="auth-links">
+        <a href="static/login.html">Sign Up</a>
+        <a href="static/login.html">Login</a>
+    </div>
+</header>
+
+<div class="banner">
+    <h2>Help Us Make a Difference</h2>
+</div>
+
+<div class="container announcement-container" id="announcement">
+    <div class="announcement-box">
+        <div class="announcement-front">
+            <h2 >Announcements</h2>
+        </div>
+        <div class="announcement-back">
+            <p>Shortage of Paracetamol, Please Donate</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .announcement-container {
+        perspective: 1000px; /* Enable 3D space for the flip effect */
+        margin-bottom: 70px; /* Add space below the announcement box */
+        background: none; /* Remove any background box */
+        padding: 0;
+        border: none;
+    }
+
+    .announcement-box {
+        position: relative;
+        width: 100%;
+        height: 150px;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+        cursor: pointer;
+        background: none; /* Remove background box from the announcement itself */
+        box-shadow: none; /* Remove the shadow as well */
+    }
+
+    .announcement-container:hover .announcement-box {
+        transform: rotateY(180deg); /* Flip the box when hovered */
+    }
+
+    .announcement-front, .announcement-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 8px;
+        padding: 20px;
+        background:  rgba(0, 64, 128, 0.8);; /* Ensure no background is applied */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .announcement-front {
+        color: white;
+    }
+
+    .announcement-back {
+        transform: rotateY(180deg);
+        color: #ffcc00;
+        font-size: 1.2rem;
+    }
+
+    /* Ensure there's space between the announcement and the "About Us" section */
+    #about {
+        margin-top: 50px; /* Create more spacing between sections */
+    }
+</style>
+
+
+<div class="container" id="about">
+    <h2>About Us</h2>
+    <p>
+        Welcome to the Unused Medicine Donation System, a platform dedicated to reducing medical waste and helping those in need. Every year, countless medicines go unused and expire, while many people struggle to access essential medications. We aim to bridge this gap by creating a secure, efficient system for donating unused medicine that is still within its expiration date.
+
+We envision a world where surplus medications find their way to those who need them most, reducing waste and enhancing access to healthcare for underserved communities. By fostering a more responsible approach to resource management, we contribute to a sustainable future while improving lives.
+
+Our platform empowers individuals, healthcare providers, and organizations to donate medicines safely. We ensure the careful handling, regulation compliance, and proper distribution to verified recipients. To ensure safety, we have implemented a system to block donors with questionable practices, safeguarding the integrity of our donations. This process not only helps minimize waste but also connects communities in need with essential healthcare resources, building a healthier, more equitable world.
+    </p>
+</div>
+
+
+<div class="container" id="contact">
+    <h2>Contact Us</h2>
+    <p>If you have any questions or need further assistance, please contact us at:</p>
+    <p>Email: <a href="mailto:info@unusedmedicinedonation.org" style="color: #ffcc00;">info@unusedmedicinedonation.org</a></p>
+</div>
+
+<footer>
+    <p>&copy; 2024 Unused Medicine Donation System</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard - Unused Medicine Donation System</title>
+    <link rel="stylesheet" href="/static/styles.css">
+
+    <style>
+        /* Specific background image for donor */
+        body {
+            background-image: url('contact-bg.jpg'); /* Replace with your donor background image */
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+    <script>
+        function getQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                username: params.get('username'),
+                email: params.get('email')
+            };
+        }
+
+        function populateTable(user) {
+            const table = document.getElementById('donorTable').getElementsByTagName('tbody')[0];
+            const row = table.insertRow();
+            row.innerHTML = `
+                <td>${user.username}</td>
+                <td>${user.email}</td>
+                <td>${user.medication}</td>
+                <td>${user.quantity}</td>
+                <td>${user.donation_date}</td>
+                <td>${user.expiry_date}</td>
+            `;
+        }
+
+        function handleDonation(event) {
+            event.preventDefault();
+
+            const medication = document.getElementById('medication').value.trim();
+            const quantity = document.getElementById('quantity').value.trim();
+            const donationDate = document.getElementById('donationdate').value.trim();
+            const expiryDate = document.getElementById('expirydate').value.trim();
+
+            if (medication === '' || quantity === '' || donationDate === '' || expiryDate === '') {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            const user = getQueryParams();
+            user.medication = medication;
+            user.quantity = quantity;
+            user.donation_date = donationDate;  // Store donation date
+            user.expiry_date = expiryDate;      // Store expiry date
+
+            populateTable(user);
+
+            // Send donation to the server
+            fetch('/store_donor_order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    donor_name: user.username,
+                    medicine_name: medication,
+                    quantity: quantity,
+                    donation_date: donationDate, // Include donation date
+                    expiry_date: expiryDate // Include expiry date
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.message === "Order stored successfully.") {
+                    alert("Donation placed successfully!");
+                } else {
+                    alert("Thanks for donation, you saved lives");
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while placing the donation.');
+            });
+
+            // Clear the form
+            document.getElementById('donationForm').reset();
+        }
+
+        function logout() {
+            alert('You have been logged out.');
+            window.location.href = 'login.html';
+        }
+
+        // Populate table if data is present in URL
+        window.onload = function() {
+            const user = getQueryParams();
+            const urlParams = new URLSearchParams(window.location.search);
+
+            if (urlParams.has('medication') && urlParams.has('quantity')) {
+                user.medication = urlParams.get('medication');
+                user.quantity = urlParams.get('quantity');
+                populateTable(user);
+            }
+        };
+    </script>
+</head>
+<body>
+<header>
+    <h1>Donor Dashboard</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h2>Welcome, Donor!</h2>
+    <form id="donationForm" onsubmit="handleDonation(event)">
+        <label for="medication">Medication Name</label>
+        <input type="text" id="medication" name="medication" placeholder="Enter medication name" required>
+
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity" placeholder="Enter quantity" required>
+
+        <label for="donationdate">Donation Date</label>
+        <input type="date" id="donationdate" name="donationdate" placeholder="Enter date" required>
+
+        <label for="expirydate">Expiry Date</label>
+        <input type="date" id="expirydate" name="expirydate" placeholder="Enter expiry date" required>
+
+        <button type="submit">Submit Donation</button>
+    </form>
+
+    <h3>Your Donations</h3>
+    <table id="donorTable">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Medication</th>
+            <th>Quantity</th>
+            <th>Donation Date</th>
+            <th>Expiry Date</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- Donation entries will be added here -->
+        </tbody>
+    </table>
+</div>
+
+<footer>
+    <p>&copy; 2024 Unused Medicine Donation System</p>
+</footer>
+</body>
+</html>

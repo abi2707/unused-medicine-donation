@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <!-- Corrected the link to point to the styles.css file in the same directory -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-body">
+
+    <section class="section">
+        <h2>Admin Dashboard</h2>
+        
+        <!-- Table for displaying users -->
+        <table id="userTable">
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+            <!-- Example Users (Can be populated via backend/database) -->
+            <tr>
+                <td>JohnDoe</td>
+                <td>john@example.com</td>
+                <td><button onclick="blockUser('JohnDoe')">Block User</button></td>
+            </tr>
+            <tr>
+                <td>JaneSmith</td>
+                <td>jane@example.com</td>
+                <td><button onclick="blockUser('JaneSmith')">Block User</button></td>
+            </tr>
+        </table>
+
+        <a href="index.html" class="login-btn">Back to Home</a>
+    </section>
+
+    <script>
+        function blockUser(username) {
+            alert('User ' + username + ' has been blocked!');
+            // Backend logic to block the user can be added here.
+        }
+    </script>
+
+</body>
+</html>

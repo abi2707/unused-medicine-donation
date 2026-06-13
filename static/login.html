@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up - Unused Medicine Donation System</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 10;
+            padding: 0;
+            background: url('login-bg.jpg') no-repeat center center fixed; /* Set a background image */
+            background-size: cover; /* Cover the entire background */
+            color: rgb(79, 142, 194);
+            line-height: 1.6;
+            transition: background-color 0.5s;
+        }
+    </style>
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+            console.log("handleLogin function called");
+
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const role = document.querySelector('input[name="role"]:checked').value;
+
+            console.log(`Username: ${username}, Email: ${email}, Password: ${password}, Role: ${role}`);
+
+            if (username === '' || email === '' || password === '') {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            try {
+                const response = await fetch("/store_credentials", {
+                    method: "POST",
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, email, password, role }) // Include role in the request
+                });
+
+                const result = await response.json();
+
+                // Ensure the response was successful
+                if (response.ok) {
+                    alert(result.message);  // Optional: Show success message
+
+                    // Redirect based on role with user details as URL parameters
+                    if (role === 'donor') {
+                        window.location.href = `donor-dashboard.html?username=${encodeURIComponent(username)}&email=${encodeURIComponent(email)}`;
+                    } else if (role === 'buyer') {
+                        window.location.href = `buyer-dashboard.html?username=${encodeURIComponent(username)}&email=${encodeURIComponent(email)}`;
+                    } else if (role === 'admin') {
+                        window.location.href = `admin-dashboard.html?username=${encodeURIComponent(username)}&email=${encodeURIComponent(email)}`;
+                    }
+                } else {
+                    // Handle failed response (e.g., wrong credentials)
+                    alert(result.message || 'Login failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while storing user credentials.');
+            }
+        }
+    </script>
+</head>
+<body>
+<header>
+    <h1>Login / Sign Up</h1>
+</header>
+
+<div class="container">
+    <form onsubmit="handleLogin(event)">
+        <div>
+            <input type="radio" id="roleDonor" name="role" value="donor" required>
+            <label for="roleDonor">Donor</label>
+            <input type="radio" id="roleBuyer" name="role" value="buyer" required>
+            <label for="roleBuyer">Buyer</label>
+            <input type="radio" id="roleAdmin" name="role" value="admin" required>
+            <label for="roleAdmin">Admin</label>
+        </div>
+
+        <label for="username">Full Name</label>
+        <input type="text" id="username" name="username" placeholder="Enter your full name" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+        <button type="submit">Login / Sign Up</button>
+    </form>
+    <a href="../index.html" class="back-link">Back to Home</a>
+</div>
+
+<footer>
+    <p>&copy; 2024 Unused Medicine Donation System</p>
+</footer>
+</body>
+</html>

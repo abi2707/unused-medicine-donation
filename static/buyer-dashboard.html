@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer - Medicine Order</title>
+    <link rel="stylesheet" href="/static/styles.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('pic6.jpg') no-repeat center center fixed; /* Set a background image */
+            background-size: cover; /* Cover the entire background */
+            color: rgb(82, 175, 233);
+            line-height: 1.6;
+            transition: background-color 0.5s;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #001f3f;
+            color: white;
+        }
+    </style>
+    <script>
+        function getQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                username: params.get('username'),
+                email: params.get('email')
+            };
+        }
+
+        function addOrder(event) {
+            event.preventDefault();
+            const medicine = document.getElementById('medicine').value;
+            const quantity = document.getElementById('quantity').value;
+
+            const user = getQueryParams();
+            const table = document.getElementById('orderTable').getElementsByTagName('tbody')[0];
+            const newRow = table.insertRow();
+            const medicineCell = newRow.insertCell(0);
+            const quantityCell = newRow.insertCell(1);
+
+            medicineCell.textContent = medicine;
+            quantityCell.textContent = quantity;
+
+            // Send order to the server
+            fetch('/store_buyer_order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    buyer_name: user.username,
+                    medicine_name: medicine,
+                    quantity: quantity
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message === "Order stored successfully.") {
+                        alert("Order placed successfully!");
+                    } else {
+                        alert("Error placing order.");
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while placing the order.');
+                });
+
+            // Clear the form
+            document.getElementById('order-form').reset();
+        }
+
+        function logout() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</head>
+<body>
+<header>
+    <h1>Buyer - Place Order</h1>
+</header>
+
+<div class="container">
+    <form id="order-form" onsubmit="addOrder(event)">
+        <label for="medicine">Select Medicine:</label>
+        <select id="medicine" name="medicine" required>
+            <option value="paracetamol">Paracetamol</option>
+            <option value="Ibuprofen">Ibuprofen</option>
+            <option value="Amoxicillin">Amoxicillin</option>
+            <option value="Metformin">Metformin</option>
+            <option value="Atorvastatin">Atorvastatin</option>
+            <option value="omeprazole">Omeprazole</option>
+            <option value="citalopram">Citalopram</option>
+            <option value="losartan">Losartan</option>
+            <option value="fluoxetine">Fluoxetine</option>
+            <option value="amlodipin">Amlodipin</option>
+        </select>
+
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" name="quantity" required>
+
+        <button type="submit">Place Order</button>
+    </form>
+
+    <table id="orderTable">
+        <thead>
+        <tr>
+            <th>Medicine</th>
+            <th>Quantity</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- Orders will be added here -->
+        </tbody>
+    </table>
+
+    <button onclick="logout()">Logout</button>
+    <a href="index.html" class="back-link">Back to Home</a>
+</div>
+</body>
+</html>
